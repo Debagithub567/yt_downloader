@@ -9,7 +9,7 @@ are displayed.
 ## Interface
 
 The page uses a small set of shared colors, spacing, panel, field, and button
-styles in `apps/web/src/app/globals.css`. Source modes and output formats show
+styles in `frontend/src/app/globals.css`. Source modes and output formats show
 their selected state. Loading, cancellation, retry, failure, expiry, missing
 output, and completed result states have distinct messages and actions. The
 Download action is primary only after backend-confirmed completion.

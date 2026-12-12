@@ -3,11 +3,11 @@
 ## Repository layout
 
 ```text
-apps/web/                        Next.js UI, Tailwind CSS, shadcn/ui configuration
-services/api/                    FastAPI application and API tests
-services/worker/                 RQ worker entry point
-packages/media_core/            Shared settings, source adapters, inspection, and processing
-infra/Dockerfile.python         Shared Python image with FFmpeg and ffprobe
+frontend/                        Next.js UI, Tailwind CSS, shadcn/ui configuration
+backend/services/api/                    FastAPI application and API tests
+backend/services/worker/                 RQ worker entry point
+backend/packages/media_core/            Shared settings, source adapters, inspection, and processing
+backend/infra/Dockerfile.python         Shared Python image with FFmpeg and ffprobe
 compose.yaml                    Local web, API, worker, Redis, and storage wiring
 docs/architecture.md            Architecture and planned data flow
 ```
@@ -38,7 +38,7 @@ Only the health route exists in the API. The Phase 2 media engine is callable as
 
 ## Trust and storage boundaries
 
-- **Source adapters:** `SourceAdapter` in `packages/media_core` validates and stages bounded local files or allowlisted HTTPS downloads. Both feed the same ffprobe/FFmpeg engine. The local adapter confines files to an explicit upload root; the future API must stage user bytes there.
+- **Source adapters:** `SourceAdapter` in `backend/packages/media_core` validates and stages bounded local files or allowlisted HTTPS downloads. Both feed the same ffprobe/FFmpeg engine. The local adapter confines files to an explicit upload root; the future API must stage user bytes there.
 - **Direct URLs:** Exact allowed hostnames, HTTPS port 443, public DNS answers, pinned connections, TLS hostname checks, revalidated redirects, and byte/time limits are enforced by the adapter. Playlist and concat demuxers are excluded so staged media cannot request further URLs or files.
 - **Uploads:** The adapter enforces a staged file-size limit. The future HTTP endpoint must independently enforce request and decoded upload-size limits before writing into the allowed root.
 - **Media outputs:** The engine uses isolated per-job directories in local storage, verifies completed output with ffprobe, and atomically publishes files. `ResultStore` separates local publication from engine logic so later storage implementations can replace the shared volume.

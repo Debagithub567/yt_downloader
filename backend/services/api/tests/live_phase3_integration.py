@@ -1,6 +1,6 @@
 """Opt-in checks against the running Compose API, Redis, RQ worker, and FFmpeg.
 
-Run inside the API container: python /app/services/api/tests/live_phase3_integration.py
+Run inside the API container: python /app/backend/services/api/tests/live_phase3_integration.py
 This module is intentionally not collected by pytest. It creates only random test IDs.
 """
 

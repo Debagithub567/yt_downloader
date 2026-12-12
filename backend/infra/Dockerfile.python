@@ -9,13 +9,13 @@ RUN sed -i 's|http://deb.debian.org/|https://deb.debian.org/|g' /etc/apt/sources
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY packages/media_core packages/media_core
-COPY services/api services/api
-COPY services/worker services/worker
+COPY backend/packages/media_core backend/packages/media_core
+COPY backend/services/api backend/services/api
+COPY backend/services/worker backend/services/worker
 RUN pip install --no-cache-dir \
-    -e ./packages/media_core \
-    -e ./services/api \
-    -e ./services/worker
+    -e ./backend/packages/media_core \
+    -e ./backend/services/api \
+    -e ./backend/services/worker
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /data \

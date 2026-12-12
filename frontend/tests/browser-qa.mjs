@@ -1,5 +1,5 @@
 // Run against the local frontend and a Chromium browser with remote debugging:
-// node apps/web/tests/browser-qa.mjs
+// node frontend/tests/browser-qa.mjs
 // BROWSER_CDP_URL may override the default http://127.0.0.1:9223 endpoint.
 import assert from "node:assert/strict";
 

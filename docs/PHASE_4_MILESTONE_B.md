@@ -11,7 +11,7 @@ and `cancelJob`. Local uploads continue to use the backend's raw
 backend's direct-media host allowlist; website and watch-page URLs are not
 supported. No capabilities are stored persistently or placed in URLs.
 
-`apps/web/src/lib/workflow.ts` owns the browser state. It discards late
+`frontend/src/lib/workflow.ts` owns the browser state. It discards late
 inspection responses after a source change, blocks duplicate submissions and
 cancellation requests, and discards status responses superseded by a
 cancellation response. Polling makes one status request at a time, waits 2.5

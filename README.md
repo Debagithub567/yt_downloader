@@ -28,7 +28,7 @@ In another shell, create a virtual environment and install the Python packages:
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -e ./packages/media_core -e './services/api[test]' -e ./services/worker
+pip install -e ./backend/packages/media_core -e './backend/services/api[test]' -e ./backend/services/worker
 uvicorn media_api.main:app --reload
 ```
 
@@ -49,7 +49,7 @@ Set `API_INTERNAL_URL=http://localhost:8000` when running the web app outside Co
 npm run lint:web
 npm run build:web
 source .venv/bin/activate
-pytest packages/media_core/tests services/api/tests services/worker/tests
+pytest backend/packages/media_core/tests backend/services/api/tests backend/services/worker/tests
 docker compose config
 ```
 

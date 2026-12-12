@@ -2,11 +2,11 @@ FROM node:22-alpine
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY apps/web/package.json apps/web/package.json
+COPY frontend/package.json frontend/package.json
 RUN npm ci
-COPY apps/web apps/web
+COPY frontend frontend
 
-WORKDIR /app/apps/web
+WORKDIR /app/frontend
 EXPOSE 3000
 CMD ["npm", "run", "dev"]
 

@@ -122,7 +122,7 @@ storage volume. It is not a production deployment configuration.
   images and the main four containers were reused. Redis answered `PONG`;
   the RQ worker listened on `media`. The API and web service started. The
   worker image had FFmpeg and ffprobe 7.1.5 on Linux `aarch64`.
-- `docker compose exec -T api python /app/services/api/tests/live_phase3_integration.py`
+- `docker compose exec -T api python /app/backend/services/api/tests/live_phase3_integration.py`
   passed against real HTTP, Redis, RQ, FFmpeg, and shared storage. It observed
   queued and processing states, live video progress at 45% and 93%, completion at
   100%, an MP3 download with matching size and SHA-256, safe response headers,
@@ -161,7 +161,7 @@ docker compose run -d --no-deps --name "milestone-e-worker-${PHASE3_E_ID}" \
   -e REDIS_URL=redis://redis:6379/15 -e MEDIA_STORAGE_DIR="${PHASE3_E_ROOT}" \
   -e JOB_RETENTION_SECONDS=3 -e SOURCE_TTL_SECONDS=3 \
   -e MAX_JOB_ATTEMPTS=1 -e QUEUE_WAIT_SECONDS=15 -e JOB_TIMEOUT_SECONDS=30 worker
-docker exec "milestone-e-api-${PHASE3_E_ID}" python /app/services/api/tests/live_phase3_retention.py
+docker exec "milestone-e-api-${PHASE3_E_ID}" python /app/backend/services/api/tests/live_phase3_retention.py
 docker rm -f "milestone-e-api-${PHASE3_E_ID}" "milestone-e-worker-${PHASE3_E_ID}"
 ```
 

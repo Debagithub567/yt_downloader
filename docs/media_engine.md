@@ -1,6 +1,6 @@
 # Media engine developer guide
 
-The Phase 2 engine is a Python library in `packages/media_core`. It does not expose media API endpoints or enqueue RQ jobs. The caller must establish that the user owns or is authorized to process the media.
+The Phase 2 engine is a Python library in `backend/packages/media_core`. It does not expose media API endpoints or enqueue RQ jobs. The caller must establish that the user owns or is authorized to process the media.
 
 ## Components
 
@@ -70,7 +70,7 @@ python -m pip check
 docker compose config --quiet
 docker compose build api worker
 docker compose up -d
-docker compose run --rm --no-deps --user root worker sh -c 'python -m pip install --no-cache-dir "pytest>=8,<10" && python -m pytest /app/packages/media_core/tests -q'
+docker compose run --rm --no-deps --user root worker sh -c 'python -m pip install --no-cache-dir "pytest>=8,<10" && python -m pytest /app/backend/packages/media_core/tests -q'
 ```
 
 The final command runs the media tests in an ephemeral Linux worker container and does not add pytest to the runtime image. It does not remove the existing Redis or media volumes.

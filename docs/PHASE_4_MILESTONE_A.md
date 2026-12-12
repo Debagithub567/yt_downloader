@@ -2,7 +2,7 @@
 
 The Next.js application still has its scaffold page. This milestone adds a
 browser-ready client for the Phase 3 backend without adding the downloader UI.
-The implementation is in `apps/web/src/lib/api/`:
+The implementation is in `frontend/src/lib/api/`:
 
 | Module | Responsibility |
 | --- | --- |
@@ -72,7 +72,7 @@ streaming or file-system-specific experience.
 
 ## Configuration
 
-The browser uses `/api` on the same origin. `apps/web/next.config.ts` proxies
+The browser uses `/api` on the same origin. `frontend/next.config.ts` proxies
 that prefix to FastAPI. `API_INTERNAL_URL` is a **server-only** Next.js setting:
 it defaults to `http://localhost:8000` for host development and Compose sets
 `http://api:8000`. No `NEXT_PUBLIC_*` backend URL, Redis setting, storage path,

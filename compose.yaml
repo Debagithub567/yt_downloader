@@ -2,13 +2,14 @@ services:
   web:
     build:
       context: .
-      dockerfile: apps/web/Dockerfile
+      dockerfile: frontend/Dockerfile
     environment:
       API_INTERNAL_URL: http://api:8000
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - ./apps/web:/app/apps/web
+      - ./frontend:/app/frontend
+      - web_next:/app/frontend/.next
     depends_on:
       api:
         condition: service_started
@@ -16,16 +17,16 @@ services:
   api:
     build:
       context: .
-      dockerfile: infra/Dockerfile.python
-    command: uvicorn media_api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/services/api --reload-dir /app/packages/media_core
+      dockerfile: backend/infra/Dockerfile.python
+    command: uvicorn media_api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/backend/services/api --reload-dir /app/backend/packages/media_core
     environment:
       REDIS_URL: redis://redis:6379/0
       MEDIA_STORAGE_DIR: /data
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
-      - ./services/api:/app/services/api
-      - ./packages/media_core:/app/packages/media_core
+      - ./backend/services/api:/app/backend/services/api
+      - ./backend/packages/media_core:/app/backend/packages/media_core
       - media_storage:/data
     depends_on:
       redis:
@@ -34,14 +35,14 @@ services:
   worker:
     build:
       context: .
-      dockerfile: infra/Dockerfile.python
+      dockerfile: backend/infra/Dockerfile.python
     command: python -m media_worker.main
     environment:
       REDIS_URL: redis://redis:6379/0
       MEDIA_STORAGE_DIR: /data
     volumes:
-      - ./services/worker:/app/services/worker
-      - ./packages/media_core:/app/packages/media_core
+      - ./backend/services/worker:/app/backend/services/worker
+      - ./backend/packages/media_core:/app/backend/packages/media_core
       - media_storage:/data
     depends_on:
       redis:
@@ -61,4 +62,5 @@ services:
 volumes:
   media_storage:
   redis_data:
+  web_next:
 
