@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     media_allowed_hosts: str = ""
     max_input_bytes: int = 512 * 1024 * 1024
     platform_metadata_max_bytes: int = 1024 * 1024
-    platform_inspection_timeout_seconds: int = 15
+    platform_inspection_timeout_seconds: int = 60
     platform_max_source_bytes: int = 512 * 1024 * 1024
     platform_temp_disk_budget_bytes: int = 512 * 1024 * 1024
     max_output_bytes: int = 1024 * 1024 * 1024

@@ -21,6 +21,15 @@ from media_core.platforms import (Platform, PlatformInspection, SourceKind, clas
      "https://x.com/some_user/status/1234567890123456789"),
     ("https://twitter.com/some_user/status/1234567890123456789", Platform.X,
      "https://x.com/some_user/status/1234567890123456789"),
+    ("https://m.facebook.com/user/videos/123456789/?tracking=1", Platform.FACEBOOK,
+     "https://www.facebook.com/watch?v=123456789"),
+    ("https://www.facebook.com/reel/123456789", Platform.FACEBOOK,
+     "https://www.facebook.com/watch?v=123456789"),
+    ("https://www.facebook.com/video.php?v=123456789&fref=nf", Platform.FACEBOOK,
+     "https://www.facebook.com/watch?v=123456789"),
+    ("https://fb.watch/Abc_def123/", Platform.FACEBOOK, "https://fb.watch/Abc_def123/"),
+    ("https://facebook.com/share/v/1ABCdef234/", Platform.FACEBOOK,
+     "https://www.facebook.com/share/v/1ABCdef234/"),
 ])
 def test_classifies_supported_platform_paths(url, platform, canonical):
     result = classify_url(url)
@@ -55,6 +64,9 @@ def test_unknown_https_host_remains_direct_media():
     "https://youtube.com/watch?v=AbCdEf12345#fragment",
     "https://youtube.com/watch?v=AbCdEf12345\nAuthorization: Bearer secret",
     "https://youtube.com:bad/watch?v=AbCdEf12345",
+    "https://facebook.com/watch?v=123&v=456",
+    "https://facebook.com/user/posts/123",
+    "https://fb.watch/bad!path/",
 ])
 def test_rejects_invalid_or_suspicious_urls(url):
     result = None

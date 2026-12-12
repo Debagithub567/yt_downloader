@@ -167,7 +167,10 @@ class MediaEngine:
                 if verified.container != OUTPUT_FORMATS[output_format].container:
                     raise MediaError(ErrorCode.FFMPEG_FAILED, "Output container does not match the request")
                 verified = verified.model_copy(update={"title": media.title})
-                filename = f"{safe_stem(media.title)}-{uuid.uuid4().hex}.{output_format}"
+                # Delivery validates the complete stem's 80-character limit,
+                # including the unique suffix, rather than just the title.
+                title = safe_stem(media.title)[:47].rstrip(" ._-") or "media"
+                filename = f"{title}-{uuid.uuid4().hex}.{output_format}"
                 check_cancelled()
                 final = self.storage.publish(partial, request.output_dir, filename)
                 return ProcessingResult(

@@ -29,6 +29,7 @@ class Platform(StrEnum):
     YOUTUBE = "youtube"
     INSTAGRAM = "instagram"
     X = "x"
+    FACEBOOK = "facebook"
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,7 @@ _X_STATUS = re.compile(r"[0-9]{1,20}\Z")
 _YOUTUBE_HOSTS = frozenset({"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"})
 _INSTAGRAM_HOSTS = frozenset({"instagram.com", "www.instagram.com"})
 _X_HOSTS = frozenset({"x.com", "www.x.com", "twitter.com", "www.twitter.com"})
+_FACEBOOK_HOSTS = frozenset({"facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"})
 
 
 def classify_url(reference: str) -> ClassifiedURL:
@@ -65,12 +67,33 @@ def classify_url(reference: str) -> ClassifiedURL:
     host = host.lower()
     platform = (Platform.YOUTUBE if host in _YOUTUBE_HOSTS else
                 Platform.INSTAGRAM if host in _INSTAGRAM_HOSTS else
-                Platform.X if host in _X_HOSTS else None)
+                Platform.X if host in _X_HOSTS else
+                Platform.FACEBOOK if host in _FACEBOOK_HOSTS else None)
     if platform is None:
         return ClassifiedURL(SourceKind.DIRECT_URL, reference)
     if "%" in parsed.path or "//" in parsed.path:
         raise MediaError(ErrorCode.INVALID_SOURCE, "Unsupported platform URL path")
     segments = [part for part in parsed.path.split("/") if part]
+    if platform == Platform.FACEBOOK:
+        if host == "fb.watch" and len(segments) == 1 and re.fullmatch(r"[A-Za-z0-9_-]{5,64}", segments[0]):
+            return ClassifiedURL(SourceKind.PLATFORM, f"https://fb.watch/{segments[0]}/", platform)
+        if segments in (["watch"], ["video.php"]) or not segments:
+            try:
+                values = [value for key, value in parse_qsl(parsed.query, max_num_fields=16) if key == "v"]
+            except ValueError:
+                values = []
+            identifier = values[0] if len(values) == 1 else ""
+        elif len(segments) == 2 and segments[0] == "reel":
+            identifier = segments[1]
+        elif len(segments) == 3 and segments[1] == "videos" and re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", segments[0]):
+            identifier = segments[2]
+        elif len(segments) == 3 and segments[0] == "share" and segments[1] in {"v", "r"} and re.fullmatch(r"[A-Za-z0-9]{5,64}", segments[2]):
+            return ClassifiedURL(SourceKind.PLATFORM, f"https://www.facebook.com/share/{segments[1]}/{segments[2]}/", platform)
+        else:
+            identifier = ""
+        if not re.fullmatch(r"[0-9]{1,30}", identifier):
+            raise MediaError(ErrorCode.INVALID_SOURCE, "Unsupported Facebook video URL")
+        return ClassifiedURL(SourceKind.PLATFORM, f"https://www.facebook.com/watch?v={identifier}", platform)
     if platform == Platform.YOUTUBE:
         if host == "youtu.be":
             identifier = segments[0] if len(segments) == 1 else ""
@@ -149,7 +172,8 @@ def platform_snapshot(inspection: PlatformInspection) -> dict[str, Any]:
                 item.height is not None and (not isinstance(item.height, int) or not 0 < item.height <= 16384)
                 for item in metadata.formats) or
             metadata.available_resolutions != tuple(sorted(
-                {item.height for item in metadata.formats if item.video_codec and item.height}, reverse=True)) or
+                {min(item.width, item.height) if item.width else item.height
+                 for item in metadata.formats if item.video_codec and item.height}, reverse=True)) or
             metadata.has_audio != any(item.audio_codec for item in metadata.formats)):
         raise MediaError(ErrorCode.INVALID_MEDIA, "Platform formats are invalid")
     return {
@@ -229,7 +253,8 @@ def normalize_metadata(platform: Platform, info: dict[str, Any]) -> PlatformMeta
         ))
     return PlatformMetadata(
         platform, title, duration, tuple(formats),
-        tuple(sorted({item.height for item in formats if item.video_codec and item.height}, reverse=True)),
+        tuple(sorted({min(item.width, item.height) if item.width else item.height
+                      for item in formats if item.video_codec and item.height}, reverse=True)),
         any(item.audio_codec for item in formats), "public",
     )
 
