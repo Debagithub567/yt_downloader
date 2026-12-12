@@ -21,15 +21,14 @@ from media_core.jobs import (JOB_ID_PATTERN, JobStore, cleanup_expired_job,
 from media_core.models import MediaInfo, ProcessRequest
 from media_core.names import safe_stem
 from media_core.platforms import PlatformAcquirer, source_from_snapshot
+from media_core.platform_downloads import PublicPlatformDownloader
 from media_core.settings import Settings
 from media_core.sources import LocalFileSource
 from media_core.storage import sha256_file
 
 
 log = logging.getLogger(__name__)
-# Phase 5A.1 keeps production acquisition disabled. A network-safe implementation
-# can be supplied in 5A.2; tests inject a deterministic local acquirer.
-platform_acquirer: PlatformAcquirer | None = None
+platform_acquirer: PlatformAcquirer | None = PublicPlatformDownloader()
 TRANSIENT = frozenset({ErrorCode.PROCESSING_TIMEOUT, ErrorCode.PROBE_FAILED, ErrorCode.INTERNAL_ERROR})
 PUBLIC_ERRORS = {
     ErrorCode.INVALID_SOURCE: "The source is invalid",

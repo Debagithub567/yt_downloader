@@ -1,5 +1,9 @@
 # Phase 5A.1: platform inspection and worker acquisition
 
+Historical milestone: production registration and bounded public acquisition
+are now implemented in [Phase 5A.2](PHASE_5A_2_IMPLEMENTATION.md). The description
+below records the original disabled scaffold.
+
 Platform downloads are **not enabled** in the production app. `media_api.main` does
 not configure a `PlatformInspector`, and `media_worker.jobs.platform_acquirer` is
 `None`. Recognized platform links return `501 platform_unavailable`. Tests inject

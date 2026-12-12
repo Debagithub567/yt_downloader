@@ -694,6 +694,41 @@ def test_platform_fake_acquisition_converts_and_delivers(context, monkeypatch):
     assert response.status_code == 200 and len(response.content) == saved["result"]["file_size"]
 
 
+@pytest.mark.parametrize("title", ["Sample", "A long official public video title " * 5])
+def test_platform_real_acquisition_runs_through_worker_and_protected_delivery(context, monkeypatch, title):
+    import io
+    from contextlib import contextmanager
+    from media_core import platform_downloads
+
+    client, accepted = make_platform_job(context)
+    downloader = platform_downloads.PublicPlatformDownloader()
+    info = {"title": title, "duration": 0.25, "formats": [{"format_id": "audio-aac",
+            "vcodec": "none", "acodec": "pcm_s16le", "url": "https://r1.googlevideo.com/audio"}]}
+    monkeypatch.setattr(downloader, "_extract", lambda *_args, **_kwargs: info)
+    data = (context.settings.media_storage_dir.parent / "tone.wav").read_bytes()
+
+    @contextmanager
+    def opened(*_args, **_kwargs):
+        class Response(io.BytesIO):
+            status = 200
+            def getheader(self, key):
+                return str(len(data)) if key == "Content-Length" else None
+        yield Response(data), "https://r1.googlevideo.com/audio"
+
+    monkeypatch.setattr(platform_downloads, "open_https", opened)
+    monkeypatch.setattr(jobs, "platform_acquirer", downloader)
+    jobs.process_media_job(accepted["job_id"])
+    saved = context.store.get(accepted["job_id"])
+    assert saved["status"] == "completed", saved.get("error")
+    assert len(Path(saved["result"]["filename"]).stem) <= 80
+    url = f"/api/v1/jobs/{accepted['job_id']}/download"
+    assert client.get(url).status_code == 401
+    response = client.get(url, headers={"Authorization": f"Bearer {accepted['access_token']}"})
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "audio/mp4"
+    assert len(response.content) == saved["result"]["file_size"]
+
+
 def test_platform_acquisition_failure_cleans_partial(context, monkeypatch):
     _, accepted = make_platform_job(context)
 

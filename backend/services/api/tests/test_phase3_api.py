@@ -171,7 +171,7 @@ def platform_client(api, *, empty=False):
         def inspect(self, source, *, max_metadata_bytes, timeout_seconds):
             self.calls.append((source, max_metadata_bytes, timeout_seconds))
             assert max_metadata_bytes == 1024 * 1024
-            assert timeout_seconds == 15
+            assert timeout_seconds == settings.platform_inspection_timeout_seconds
             return normalize_metadata(source.platform, {"formats": []} if empty else {
                 "title": "A clip", "duration": 12,
                 "formats": [
@@ -199,6 +199,7 @@ def test_platform_is_disabled_without_an_inspector(api):
     ("https://youtu.be/AbCdEf12345", "youtube"),
     ("https://instagram.com/reel/Cx12345ab/", "instagram"),
     ("https://twitter.com/some_user/status/1234567890123456789", "x"),
+    ("https://www.facebook.com/reel/123456789012345", "facebook"),
 ])
 def test_platform_inspection_is_metadata_only_and_identifies_provider(api, url, provider, monkeypatch):
     client, inspector = platform_client(api)
@@ -212,7 +213,7 @@ def test_platform_inspection_is_metadata_only_and_identifies_provider(api, url, 
     assert body["platform_inspection"]["title"] == "A clip"
     assert body["platform_inspection"]["available_resolutions"] == [720]
     assert [item["format_id"] for item in body["platform_inspection"]["formats"]] == ["video-720", "audio-aac"]
-    assert [item["resolution"] for item in body["video_options"]] == [720, 480, 360]
+    assert [item["resolution"] for item in body["video_options"]] == [720]
     assert body["audio_options"] == ["m4a", "mp3"]
     source_dir = api.root / "sources" / body["source_id"]
     assert [path.name for path in source_dir.iterdir()] == [".expires"]

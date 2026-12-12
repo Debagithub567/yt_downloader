@@ -66,7 +66,7 @@ class PlatformFormatResponse(BaseModel):
 
 class PlatformInspectionResponse(BaseModel):
     source_url: str
-    platform: Literal["youtube", "instagram", "x"]
+    platform: Literal["youtube", "instagram", "x", "facebook"]
     title: str | None
     duration_seconds: float | None
     available_resolutions: list[int]
@@ -83,7 +83,7 @@ class InspectResponse(BaseModel):
     video_options: list[VideoOption]
     audio_options: list[str]
     source_kind: Literal["upload", "direct_url", "platform"]
-    platform: Literal["youtube", "instagram", "x"] | None = None
+    platform: Literal["youtube", "instagram", "x", "facebook"] | None = None
     platform_inspection: PlatformInspectionResponse | None = None
 
 
@@ -136,10 +136,9 @@ def _media_error(error: MediaError) -> HTTPException:
 
 
 def _platform_options(metadata: PlatformMetadata) -> tuple[list[VideoOption], list[str]]:
-    native = max(metadata.available_resolutions, default=0)
     videos = [VideoOption(resolution=height, video_action="transcode",
                           audio_action="transcode" if metadata.has_audio else None)
-              for height in EngineConfig().resolutions if height <= native]
+              for height in EngineConfig().resolutions if height in metadata.available_resolutions]
     audio = ["m4a", "mp3"] if metadata.has_audio else []
     return videos, audio
 
