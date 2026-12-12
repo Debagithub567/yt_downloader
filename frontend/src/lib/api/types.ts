@@ -41,13 +41,13 @@ export interface InspectedSource {
   video_options: VideoOption[];
   audio_options: Array<"m4a" | "mp3" | "original">;
   source_kind?: "upload" | "direct_url" | "platform";
-  platform?: "youtube" | "instagram" | "x" | null;
+  platform?: "youtube" | "instagram" | "x" | "facebook" | null;
   platform_inspection?: PlatformInspection | null;
 }
 
 export interface PlatformInspection {
   source_url: string;
-  platform: "youtube" | "instagram" | "x";
+  platform: "youtube" | "instagram" | "x" | "facebook";
   title: string | null;
   duration_seconds: number | null;
   available_resolutions: number[];

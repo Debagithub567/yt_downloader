@@ -6,7 +6,7 @@ const LIFECYCLES = new Set(["queued", "processing", "completed", "failed", "canc
 const REQUEST_FORMATS = new Set(["mp4", "m4a", "mp3", "original"]);
 const PUBLISHED_FORMATS = new Set(["mp4", "m4a", "mp3", "flac", "ogg", "opus", "wav"]);
 const AUDIO_OPTIONS = new Set(["m4a", "mp3", "original"]);
-const PLATFORMS = new Set(["youtube", "instagram", "x"]);
+const PLATFORMS = new Set(["youtube", "instagram", "x", "facebook"]);
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw apiFailure.invalidResponse();

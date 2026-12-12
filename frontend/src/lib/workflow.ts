@@ -100,7 +100,7 @@ function message(error: unknown): string {
   return error instanceof ApiError ? error.message : "The request could not be completed. Try again.";
 }
 
-function validDirectUrl(value: string): boolean {
+function validMediaUrl(value: string): boolean {
   try {
     const url = new URL(value.trim());
     return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
@@ -207,8 +207,8 @@ export class MediaWorkflow {
   async inspect(): Promise<void> {
     if (this.state.inspecting || !this.canEditSource()) return;
     const { mode, url, file } = this.state;
-    if (mode === "url" ? !validDirectUrl(url) : !file || file.size === 0) {
-      this.set({ error: mode === "url" ? "Enter an HTTPS direct media URL without credentials." : "Choose a non-empty media file." });
+    if (mode === "url" ? !validMediaUrl(url) : !file || file.size === 0) {
+      this.set({ error: mode === "url" ? "Enter an HTTPS video or media URL without credentials." : "Choose a non-empty media file." });
       return;
     }
     const version = ++this.sourceVersion;

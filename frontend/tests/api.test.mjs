@@ -99,6 +99,19 @@ test("file inspection uses raw octet-stream, not multipart, and sanitizes its he
   assert.equal(calls[0].url, "/api/v1/media/inspect");
 });
 
+test("Facebook inspection uses the same typed platform and capability contract", async () => {
+  const platform = { ...inspection, media: null, source_kind: "platform", platform: "facebook",
+    platform_inspection: { source_url: "https://www.facebook.com/watch?v=123456789", platform: "facebook",
+      title: "Public video", duration_seconds: 12, available_resolutions: [720], has_audio: true,
+      estimated_source_size_bytes: null, formats: [] },
+    video_options: [{ resolution: 720, video_action: "transcode", audio_action: "transcode", output_format: "mp4" }] };
+  const { api } = setup(json(platform, 201));
+  const result = await api.inspectUrl("https://www.facebook.com/reel/123456789");
+  assert.equal(result.platform, "facebook");
+  assert.equal(result.platform_inspection.title, "Public video");
+  assert.equal(result.media, null);
+});
+
 test("job submission sends JSON and keeps the returned capability paired with its ID", async () => {
   const { api, calls } = setup(json(accepted, 202));
   const result = await api.createJob(SOURCE, {
