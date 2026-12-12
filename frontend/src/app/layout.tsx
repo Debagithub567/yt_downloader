@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Media Downloader",
-  description: "Prepare downloads from media you are authorized to use.",
+  title: "mediadownloader. — Keep the good stuff.",
+  description: "Paste a public video link, choose a quality, and prepare a video or audio download.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -13,4 +12,3 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
-
