@@ -1,7 +1,9 @@
 # Phase 4 Milestone D: interface and accessibility refinement
 
-The home page now presents the existing workflow as four progressive steps:
-choose media, review inspection, choose output, and follow the job. It keeps
+The home page presents the existing workflow as three sequential stages in
+one centered panel: add media, choose format, and download. Media details appear
+inside the format stage. Only the current stage renders, with one shared step
+indicator above it. It keeps
 the Milestone B controller and Milestone C bearer-protected download flow.
 Only formats and quality choices returned or supported by the existing API
 are displayed.
@@ -14,18 +16,21 @@ their selected state. Loading, cancellation, retry, failure, expiry, missing
 output, and completed result states have distinct messages and actions. The
 Download action is primary only after backend-confirmed completion.
 
-The layout stays in one column on narrow screens. At 960 px and above, an
-active job appears beside the source and output steps. Below 640 px, actions
-fill the available width. Below 390 px, mode cards, format cards, and metadata
-use one column. Flexible grid tracks, wrapping metadata, and controls with
-`min-width: 0` are intended to avoid horizontal overflow at 320, 375, 768,
-1024, and 1440 px. These widths were reviewed statically; no browser viewport
-or screenshot tool was available in this milestone.
+The workspace uses a subtle grid, dark typography, purple actions, and small
+video/audio illustrations built with CSS and SVG. The same centered panel is
+used at every width; progress never moves into a sidebar. On mobile, the step
+numbers sit above their labels. Source editing can return to the existing
+format selection without reinspection if the source is unchanged.
+
+Browser checks pass at 320, 375, 768, 1024, and 1440 px without horizontal
+overflow. They verify format switching, source editing, and exclusive stage
+rendering. A real YouTube Shorts inspection, 360p preparation, browser download,
+and workflow reset also passed; ffprobe verified H.264 video and AAC audio.
 
 ## Accessibility
 
 The page has a skip link, semantic headings and fieldsets, explicit labels,
-visible selected states, native radio and file controls, 46 px minimum button
+visible selected states, native radio and file controls, 49 px primary button
 height, and focus indicators. Focus moves to newly revealed inspection or job
 headings and back to the source heading when starting over. Validation errors
 are connected to the source input when relevant. Busy actions use disabled
@@ -39,5 +44,5 @@ announcement. Error and download messages use their own alert or status
 semantics. Transitions and the loading spinner honor `prefers-reduced-motion`.
 
 The frontend tests verify announcement stability and readable media values.
-This work is an implementation review, not a formal WCAG certification.
-Browser visual and assistive-technology verification remain for Milestone E.
+The production frontend build and 72 frontend tests pass. Browser visual
+verification is complete; assistive-technology testing remains outstanding.

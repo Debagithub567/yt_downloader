@@ -1,6 +1,44 @@
 # Media Downloader
 
-A local development scaffold for a media processing application. The project accepts only media that users own or are authorized to download. The API accepts media, queues conversion jobs, reports status, and serves completed output to holders of each job's capability token. The worker uses the Phase 2 media engine.
+A video downloader and converter for public YouTube, Instagram, Facebook, and X/Twitter posts, local uploads, and approved direct HTTPS media links. Paste a link, inspect available qualities, choose MP4 or audio, and prepare a download. Only download media you own or are authorized to use. The API queues jobs and serves results using a private job capability.
+
+Platform extraction uses pinned yt-dlp, its bundled JavaScript challenge support, and Node.js 22. Docker supplies these dependencies. Public single-video posts with direct HTTPS media formats are supported; sign-in, private posts, playlists, live streams, DRM, and manifest-only HLS/DASH media are unsupported. Provider restrictions can make an otherwise public post unavailable. Direct-file URLs require `MEDIA_ALLOWED_HOSTS`; social post URLs use a separate provider/CDN policy.
+
+## Project layout
+
+```text
+yt_downloader/
+├── frontend/                  Next.js host for the approved frontend
+│   ├── design/                Original portable export and CODEX_HANDOFF.md
+│   ├── src/app/               Page shell and browser initialization
+│   ├── src/lib/approved-ui.js Approved three-step interface
+│   ├── src/lib/integration.ts Inspection → selection → job → download adapter
+│   └── src/lib/api/           Typed API client and capability handling
+├── backend/
+│   ├── services/api/          FastAPI routes
+│   ├── services/worker/       Redis/RQ processing worker
+│   ├── packages/media_core/   Shared extraction and conversion engine
+│   └── infra/                 Backend Dockerfile
+├── docs/
+└── compose.yaml               Runs the entire application
+```
+
+The supplied frontend is now the home page. Its original export and handoff are
+preserved in `frontend/design/`; run the integrated app below instead of serving
+that preview directly. The previous React page is retained in `frontend/src/legacy/`
+for reference and is not routed. Existing backend work and downloaded files are preserved.
+
+Links use the same-origin `/api` proxy automatically: no browser API setting or CORS
+setup is needed. The interface displays only backend-supported output choices,
+creates a conversion job, shows preparation progress, then fetches the actual file
+with its private job capability. Credentials stay in memory. A retry after a status
+or download interruption reuses the existing job. Browser downloads are limited to
+256 MiB; choose a smaller format for larger outputs.
+
+As requested by the handoff, local files stay on the device and are saved unchanged;
+the browser does not upload or convert them. TikTok and Vimeo are not supported by
+the current backend. Approved direct HTTPS links require `MEDIA_ALLOWED_HOSTS` in
+both API and worker environments; arbitrary direct URLs are rejected.
 
 ## Run with Docker Compose
 
@@ -48,10 +86,30 @@ Set `API_INTERNAL_URL=http://localhost:8000` when running the web app outside Co
 ```sh
 npm run lint:web
 npm run build:web
+npm test --workspace @media-downloader/web
 source .venv/bin/activate
 pytest backend/packages/media_core/tests backend/services/api/tests backend/services/worker/tests
 docker compose config
 ```
+
+The integrated frontend was verified with 78 frontend tests, 252 backend tests,
+lint, a production build, Compose startup, desktop/mobile browser checks, and a
+real browser download of a Creative Commons Big Buck Bunny video: 360p MP4,
+30,413,086 bytes, with video and audio confirmed by ffprobe. Browser tests also
+checked generated media through the real worker and unchanged local-file bytes.
+See [frontend verification instructions](frontend/README.md) to repeat the checks.
+
+The container dependency install also reported existing npm audit findings
+(8 moderate, 1 critical). Dependency upgrades remain separate from this frontend
+integration; review these before public deployment.
+
+With the stack running, verify an actual public YouTube download through the frontend proxy:
+
+```sh
+.venv/bin/python backend/services/api/tests/live_platform_integration.py
+```
+
+This opt-in check downloads a 360p Creative Commons Big Buck Bunny video, verifies the resulting MP4 and authorization checks, and deletes its local verification copy. The server result follows the normal retention policy. See [the platform implementation guide](docs/PHASE_5A_2_IMPLEMENTATION.md) for scope and limits.
 
 ## Media engine
 
@@ -80,4 +138,3 @@ See [the Phase 4 secure download guide](docs/PHASE_4_MILESTONE_C.md) for result 
 See [the Phase 4 interface guide](docs/PHASE_4_MILESTONE_D.md) for responsive layout and accessibility behavior.
 
 See [the architecture document](docs/architecture.md) for data flow, boundaries, and planned phases.
-

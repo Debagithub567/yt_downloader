@@ -3,7 +3,7 @@
 ## Repository layout
 
 ```text
-frontend/                        Next.js UI, Tailwind CSS, shadcn/ui configuration
+frontend/                        Approved HTML/CSS design hosted by Next.js
 backend/services/api/                    FastAPI application and API tests
 backend/services/worker/                 RQ worker entry point
 backend/packages/media_core/            Shared settings, source adapters, inspection, and processing
@@ -28,7 +28,9 @@ flowchart LR
     API -->|authorized result stream| Browser
 ```
 
-Only the health route exists in the API. The Phase 2 media engine is callable as a Python library; the following API and RQ flow remains planned:
+The API, worker and browser flow are implemented. Public social post acquisition
+is described in [Phase 5A.2](PHASE_5A_2_IMPLEMENTATION.md); the original direct-file
+and upload processing flow is:
 
 1. The API validates an uploaded file or an allowlisted direct HTTPS media URL. A source adapter validates and stages it in an isolated job directory.
 2. The media engine uses ffprobe to inspect streams, duration, codecs, and containers. It returns only feasible format options discovered from the input.
@@ -55,4 +57,3 @@ Only the health route exists in the API. The Phase 2 media engine is callable as
 | 3 | Redis/RQ jobs, progress, cancellation, bounded retries, secure delivery, cleanup. |
 | 4 | Responsive input, preview, format selection, progress, and download UI using accessible components. |
 | 5 | Abuse and failure tests, rate limiting, operational hardening. |
-
